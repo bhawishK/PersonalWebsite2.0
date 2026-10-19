@@ -41,7 +41,6 @@ export const EDUCATION = [
       "Full Scholarship for Overseas Applicants",
       "Outstanding Student Leadership Award",
       "Outstanding Student Performance Award",
-      "Undergraduate Scholarship",
     ],
     supervisor: {
       label: "Supervisor",
@@ -63,7 +62,9 @@ export const EDUCATION = [
     gpaLabel: "GPA",
     gpa: "3.60",
     dates: "Feb 2025 – Jun 2025",
-    honors: [],
+    honors: [
+      "Exchange Scholarship"
+    ],
     kind: "Exchange",
     color: "mint",
   },
