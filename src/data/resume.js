@@ -43,6 +43,16 @@ export const EDUCATION = [
       "Outstanding Student Performance Award",
       "Undergraduate Scholarship",
     ],
+    supervisor: {
+      label: "Supervisor",
+      name: "Martin Man Ting Choy",
+      href: "https://www.comp.hkbu.edu.hk/v1/?page=profile&id=mtchoy",
+    },
+    mentor: {
+      label: "Mentor",
+      name: "Byron Choi",
+      href: "https://www.comp.hkbu.edu.hk/~bchoi/",
+    },
     kind: "Degree",
     color: "azure",
   },
