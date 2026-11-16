@@ -5,6 +5,12 @@
 // Paths with special characters must be URL-encoded (e.g. "+" as %2B).
 
 export const MEDIA = {
+  mentor: {
+    src: "/images/Mentor.jpg",
+    alt: "Mentor photo",
+    caption: "Zain - My lifeline in Hong Kong",
+    tag: "LIFE",
+  },
   // ---- Photo catalog (/public/photo_catalog) ----
   cameraPerception: {
     src: "/photo_catalog/project_covers/camera.png",

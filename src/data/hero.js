@@ -1,6 +1,7 @@
 // Photos shown in the hero field. Each key appears at most once.
 // Keys come from MEDIA in ./media.js.
 export const HERO_PHOTOS = [
+  "mentor",
   "cameraPerception",
   "hwmunManilaSpeech",
   "buhackClosing",
