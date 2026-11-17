@@ -4,8 +4,11 @@ import Photo from "@/components/pixel/Photo";
 import { MEDIA } from "@/data/media";
 import { PROJECTS } from "@/data/resume";
 
-// Repeating bento pattern: a large feature tile, then smaller and wide tiles.
-const LAYOUT = ["md:col-span-2 md:row-span-2", "", "", "", "lg:col-span-2"];
+// Bento pattern: the first group opens with one large feature tile. After that,
+// tiles pair up as one normal + one wide so each row fills the 3-column grid.
+const FIRST_GROUP = ["md:col-span-2 md:row-span-2", "", "", "", "lg:col-span-2"];
+const REST = ["", "lg:col-span-2", "lg:col-span-2", ""];
+const tileClass = (i) => (i < FIRST_GROUP.length ? FIRST_GROUP[i] : REST[(i - FIRST_GROUP.length) % REST.length]);
 
 function ProjectTile({ project, feature, className }) {
   const cover = MEDIA[project.cover];
@@ -53,7 +56,7 @@ export default function ProjectsSection() {
     >
       <div className="grid auto-rows-[340px] gap-6 md:grid-cols-2 md:auto-rows-[320px] lg:grid-cols-3">
         {PROJECTS.map((p, i) => (
-          <ProjectTile key={p.slug} project={p} feature={i % LAYOUT.length === 0} className={LAYOUT[i % LAYOUT.length]} />
+          <ProjectTile key={p.slug} project={p} feature={i === 0} className={tileClass(i)} />
         ))}
       </div>
     </Section>
