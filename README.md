@@ -24,6 +24,24 @@ Set `PERSONAL_ADMIN_PASSWORD` to a randomly generated password of at least 24 ch
 
 For local development with Node.js 24, the app stores scheduling data in `.personal/study-sessions.sqlite`. To enable scheduling on a serverless deployment, set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` using the database’s standard read/write REST credentials. Use a separate database for each environment. For a self-hosted Node.js 24 server, `PERSONAL_DB_FILE` can instead point to a SQLite file on a persistent, writable volume. Production requires one of these storage configurations.
 
+### Google Calendar
+
+1. Enable the Google Calendar API in a Google Cloud project and create a **Web application** OAuth client. Configure the consent screen for your Google account.
+2. Register the exact callback URL under **Authorized redirect URIs**. Use `http://127.0.0.1:3000/personal/google-calendar/callback` for local development or `https://bhawishkumar.vercel.app/personal/google-calendar/callback` for the live portfolio. Sign in to `/personal` using the same origin as the callback.
+3. Set these server-side environment variables in `.env.local` for development or in the host settings for production.
+
+   | Variable | Value |
+   | --- | --- |
+   | `GOOGLE_CALENDAR_CLIENT_ID` | OAuth client ID |
+   | `GOOGLE_CALENDAR_CLIENT_SECRET` | OAuth client secret |
+   | `GOOGLE_CALENDAR_REDIRECT_URI` | Exact registered callback URL |
+   | `GOOGLE_CALENDAR_TOKEN_KEY` | Stable 64-character hex key to encrypt the OAuth refresh token at rest |
+
+   Generate a key locally with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Keep it and the client secret private. Changing the key requires reconnecting Google Calendar.
+4. Restart or redeploy, then sign in to `/personal` and choose **Connect Google Calendar**. An external Google OAuth app in Testing mode issues refresh tokens that expire after seven days. For ongoing use, configure the appropriate [Google OAuth publishing status](https://developers.google.com/identity/protocols/oauth2#expiration).
+
+The app checks your primary calendar when guests open an invitation and when they confirm a time. New bookings create private Google Calendar events titled “Study session,” and cancelling a synced booking removes its event while the calendar is connected. Guest names and emails stay in the booking database. If a calendar write fails, the booking stays confirmed and you can select **Retry sync**. Events from before you connect are managed on the site.
+
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

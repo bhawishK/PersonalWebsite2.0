@@ -1,8 +1,11 @@
 "use server";
 
 import { randomBytes, randomUUID } from "node:crypto";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { clearSession, isAdmin, signIn } from "./auth";
+import { queueCalendarChange, retryCalendarChanges, syncCalendarChange } from "./calendar-sync";
+import { excludeGoogleBusySlots, googleCalendarConfigured, googleOAuthCookie, startGoogleConsent } from "./google-calendar";
 import { isDate, scheduleUrl, scheduleView, startTime, today } from "./schedule";
 import { changeSchedule, storageConfigured } from "./store";
 
@@ -40,6 +43,35 @@ export async function logout() {
   redirect("/personal");
 }
 
+export async function connectGoogleCalendar(form) {
+  await requireAdmin();
+  if (!googleCalendarConfigured()) returnToDashboard(form, "calendarConfig", undefined, "google-calendar");
+  const consent = startGoogleConsent();
+  (await cookies()).set(googleOAuthCookie.name, consent.transaction, {
+    path: googleOAuthCookie.path,
+    maxAge: googleOAuthCookie.maxAge,
+    httpOnly: true,
+    secure: consent.secure,
+    sameSite: "lax",
+  });
+  redirect(consent.url);
+}
+
+export async function disconnectGoogleCalendar(form) {
+  await requireAdmin();
+  const error = await changeSchedule((schedule) => {
+    if (schedule.calendarChanges?.length) return "calendarPending";
+    delete schedule.googleCalendar;
+  });
+  returnToDashboard(form, error ?? "calendarDisconnected", undefined, "google-calendar");
+}
+
+export async function retryGoogleCalendar(form) {
+  await requireAdmin();
+  const remaining = await retryCalendarChanges();
+  returnToDashboard(form, remaining ? "calendarPending" : "calendarSynced", undefined, "google-calendar");
+}
+
 export async function addSlot(form) {
   await requireAdmin();
   const date = text(form, "date");
@@ -64,15 +96,18 @@ export async function addSlot(form) {
 export async function removeSlot(form) {
   await requireAdmin();
   const id = text(form, "slot");
-  const error = await changeSchedule(({ slots, invites }) => {
+  const error = await changeSchedule((schedule) => {
+    const { slots, invites } = schedule;
     const index = slots.findIndex((slot) => slot.id === id);
     if (index < 0) return "missing";
     const [slot] = slots.splice(index, 1);
     if (slot.booking) {
       const invite = invites.find((item) => item.token === slot.booking.token);
       if (invite) invite.cancelled = true;
+      queueCalendarChange(schedule, slot, "delete");
     }
   });
+  if (!error) await syncCalendarChange(id);
   returnToDashboard(form, error ?? "removed");
 }
 
@@ -107,13 +142,24 @@ export async function bookSlot(token, form) {
   if (!name || name.length > 80 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !slotId) {
     redirect(`${url}?notice=invalid`);
   }
-  const error = await changeSchedule(({ slots, invites }) => {
+  const error = await changeSchedule(async (schedule) => {
+    const { slots, invites, googleCalendar } = schedule;
     const invite = invites.find((item) => item.token === token);
     if (!invite || invite.revoked || invite.slotId || invite.expiresAt <= Date.now()) return "closed";
     const slot = slots.find((item) => item.id === slotId);
     if (!slot || slot.kind !== "available" || slot.booking || startTime(slot) <= Date.now()) return "taken";
+    try {
+      if (!(await excludeGoogleBusySlots(googleCalendar, [slot])).length) return "taken";
+    } catch {
+      return "calendarUnavailable";
+    }
+    if (invite.expiresAt <= Date.now()) return "closed";
+    if (startTime(slot) <= Date.now()) return "taken";
     slot.booking = { token, name, email };
+    if (googleCalendar) slot.booking.googleCalendarAccount = googleCalendar.account;
     invite.slotId = slot.id;
+    queueCalendarChange(schedule, slot, "create");
   });
+  if (!error) await syncCalendarChange(slotId);
   redirect(error ? `${url}?notice=${error}` : url);
 }

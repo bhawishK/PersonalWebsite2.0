@@ -74,7 +74,7 @@ export async function changeSchedule(mutate) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const previous = await readRaw();
     const state = JSON.parse(previous);
-    const error = mutate(state);
+    const error = await mutate(state);
     if (error) return error;
     if (await writeIfCurrent(previous, JSON.stringify(state))) return null;
   }

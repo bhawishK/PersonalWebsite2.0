@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { addSlot, createInvite, login, logout, removeSlot, revokeInvite } from "./actions";
+import { addSlot, connectGoogleCalendar, createInvite, disconnectGoogleCalendar, login, logout, removeSlot, retryGoogleCalendar, revokeInvite } from "./actions";
 import { authConfigured, isAdmin } from "./auth";
 import CopyInvite from "./CopyInvite";
+import { googleCalendarConfigured } from "./google-calendar";
 import MonthCalendar from "./MonthCalendar";
 import { addDays, formatPeriod, isDate, scheduleUrl, scheduleView, sortSlots, startTime, today, VIEWS, windowFor } from "./schedule";
 import { readSchedule, storageConfigured } from "./store";
@@ -22,6 +23,15 @@ const messages = {
   invalidInvite: "Enter a name or label up to 80 characters.",
   revoked: "Invitation revoked.",
   busy: "The schedule changed while you were editing. Please try again.",
+  calendarConfig: "Google Calendar credentials are missing from this deployment.",
+  calendarSignIn: "Sign in again, then reconnect Google Calendar.",
+  calendarConsent: "Google Calendar authorization was cancelled.",
+  calendarConnectFailed: "Google Calendar couldn’t connect. Check your OAuth settings and grant both calendar permissions.",
+  calendarAccount: "Disconnect the current Google account before connecting a different one.",
+  calendarConnected: "Google Calendar connected.",
+  calendarDisconnected: "Google Calendar disconnected.",
+  calendarSynced: "Google Calendar is up to date.",
+  calendarPending: "Some calendar changes are still pending. Try syncing again or reconnect your Google account.",
 };
 
 function SelectionFields({ view, date }) {
@@ -201,6 +211,47 @@ function Invitations({ invites, view, date, now }) {
   );
 }
 
+function GoogleCalendar({ connected, pending, notice, view, date }) {
+  const configured = googleCalendarConfigured();
+  return (
+    <Panel id="google-calendar" title="Google Calendar" color="bg-azure-soft">
+      <div className="space-y-3">
+        <Notice message={notice} />
+        <p className="text-lg leading-tight">
+          {connected
+            ? "Connected to your primary calendar. New bookings check for conflicts and appear as private events."
+            : "Connect your primary calendar to check for scheduling conflicts and add confirmed study sessions."}
+        </p>
+        {pending > 0 && (
+          <p className="text-lg" role="status">{pending} {pending === 1 ? "change is" : "changes are"} waiting to sync.</p>
+        )}
+        {!configured && <p className="text-lg leading-tight text-ink-soft">Set up Google OAuth in this deployment to connect your calendar.</p>}
+        <div className="flex flex-wrap items-center gap-2">
+          {configured && (
+            <form action={connectGoogleCalendar}>
+              <SelectionFields view={view} date={date} />
+              <button className="px-btn bg-azure-soft">{connected ? "Reconnect" : "Connect Google Calendar"}</button>
+            </form>
+          )}
+          {connected && pending > 0 && configured && (
+            <form action={retryGoogleCalendar}>
+              <SelectionFields view={view} date={date} />
+              <button className="px-chip bg-paper hover:bg-azure-soft">Retry sync</button>
+            </form>
+          )}
+          {connected && (
+            <form action={disconnectGoogleCalendar}>
+              <SelectionFields view={view} date={date} />
+              <button className="px-chip bg-paper hover:bg-coral-soft">Disconnect</button>
+            </form>
+          )}
+        </div>
+        {connected && <p className="text-base leading-tight text-ink-soft">Existing Google events stay in your calendar if you disconnect.</p>}
+      </div>
+    </Panel>
+  );
+}
+
 export default async function PersonalPage({ searchParams }) {
   const query = await searchParams;
   const notice = typeof query.notice === "string" && Object.hasOwn(messages, query.notice) ? messages[query.notice] : null;
@@ -225,7 +276,8 @@ export default async function PersonalPage({ searchParams }) {
   const day = today();
   const date = isDate(query.date) ? query.date : day;
   const view = scheduleView(query.view);
-  const { slots, invites } = await readSchedule();
+  const { slots, invites, googleCalendar, calendarChanges } = await readSchedule();
+  const calendarNotice = typeof query.notice === "string" && query.notice.startsWith("calendar");
   const sortedSlots = sortSlots(slots);
   const now = Date.now();
 
@@ -238,12 +290,19 @@ export default async function PersonalPage({ searchParams }) {
         </div>
         <form action={logout}><button className="px-btn bg-paper">Sign out</button></form>
       </header>
-      <Notice message={notice} />
+      {!calendarNotice && <Notice message={notice} />}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <Timetable view={view} date={date} slots={sortedSlots} day={day} now={now} />
         <aside className="min-w-0 space-y-6">
           <Availability view={view} date={date} day={day} slots={sortedSlots.filter((slot) => slot.date === date)} now={now} />
           <Invitations invites={invites} view={view} date={date} now={now} />
+          <GoogleCalendar
+            connected={Boolean(googleCalendar)}
+            pending={calendarChanges?.length ?? 0}
+            notice={calendarNotice ? notice : null}
+            view={view}
+            date={date}
+          />
         </aside>
       </div>
     </div>

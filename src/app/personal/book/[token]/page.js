@@ -1,4 +1,5 @@
 import { bookSlot } from "../../actions";
+import { excludeGoogleBusySlots } from "../../google-calendar";
 import { sortSlots, startTime } from "../../schedule";
 import { readSchedule, storageConfigured } from "../../store";
 import { Field, FullDate, inputClass, Notice } from "../../ui";
@@ -11,6 +12,7 @@ const messages = {
   taken: "That time is no longer available. Choose another if one is open.",
   closed: "This invitation is no longer available.",
   busy: "The timetable changed while you were booking. Please try again.",
+  calendarUnavailable: "Calendar availability couldn’t be checked. Please try again shortly.",
 };
 
 function BookingPanel({ children }) {
@@ -31,16 +33,24 @@ export default async function BookPage({ params, searchParams }) {
   const { token } = await params;
   const query = await searchParams;
   const now = Date.now();
-  const { slots, invites } = /^[\w-]{32}$/.test(token) && storageConfigured()
+  const { slots, invites, googleCalendar } = /^[\w-]{32}$/.test(token) && storageConfigured()
     ? await readSchedule()
     : { slots: [], invites: [] };
   const invite = invites.find((item) => item.token === token);
   const booked = invite?.slotId && slots.find((slot) => slot.id === invite.slotId);
   const open = invite && !invite.revoked && !invite.slotId && invite.expiresAt > now;
-  const available = open ? sortSlots(slots.filter((slot) => (
+  const candidates = open ? sortSlots(slots.filter((slot) => (
     slot.kind === "available" && !slot.booking && startTime(slot) > now
   ))) : [];
-  const notice = typeof query.notice === "string" && Object.hasOwn(messages, query.notice) ? messages[query.notice] : null;
+  let available = [];
+  let calendarUnavailable = false;
+  try {
+    available = await excludeGoogleBusySlots(googleCalendar, candidates);
+  } catch {
+    calendarUnavailable = true;
+  }
+  const notice = calendarUnavailable ? messages.calendarUnavailable
+    : typeof query.notice === "string" && Object.hasOwn(messages, query.notice) ? messages[query.notice] : null;
 
   return (
     <BookingPanel>
@@ -56,7 +66,7 @@ export default async function BookPage({ params, searchParams }) {
       ) : (
         <>
           <Notice message={notice} />
-          {available.length === 0 ? (
+          {calendarUnavailable ? null : available.length === 0 ? (
             <p className="text-xl">There are no open study times right now. Check this link again later.</p>
           ) : (
             <form action={bookSlot.bind(null, token)} className="space-y-5">
