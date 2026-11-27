@@ -84,7 +84,7 @@ export const PUBLICATIONS = [
       "Martin M. T. Choy",
       "Kam Kong Cheng",
     ],
-    title: "Grounding Vision–Language Models for Target Localization",
+    title: "marc-2026",
     venue: "IEEE MetaCom 2026",
     status: "In press",
     note: "* Equal contribution",
@@ -145,7 +145,7 @@ export const EXPERIENCE = [
 export const PROJECTS = [
   {
     slug: "vision-language-grounding",
-    title: "Grounding Vision–Language Models for Target Localization",
+    title: "marc-2026",
     tech: ["Python", "YOLO26x", "Qwen3-VL-8B", "NVIDIA Isaac Sim", "ROS 2"],
     category: "Research",
     bullets: [
