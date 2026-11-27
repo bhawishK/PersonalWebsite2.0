@@ -25,6 +25,7 @@ export async function generateMetadata({ params }) {
 const LINK_META = {
   github: { label: "GitHub", Icon: FaGithub },
   demo: { label: "Live demo", Icon: FiExternalLink },
+  videos: { label: "Demo videos", Icon: FiExternalLink },
   paper: { label: "Paper", Icon: FiFileText },
 };
 
