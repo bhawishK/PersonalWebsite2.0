@@ -1,0 +1,37 @@
+{
+  "Education": [
+    "Hong Kong Baptist University (HKBU) Hong Kong\nB.Sc. (Hons) in Computer Science cGPA: 3.59 Aug 2023 – Expected 2027\n• Concentration: Computing and Software Technologies\n• Full Scholarship For Overseas Applicants HK$195,000\n• Awards: Oustanding Student Leadership HK$10000, Outstanding Student Performance Award HK$5000, Undergraduate Scholarship HK$15000, Mr. & Mrs. Ho Ting Sik Scholarship for 2024/25 HK$3000 , Mr Lui Ming Fong Memorial Scholarship HK$3000\n• Relevant Coursework: Design & Analysis of Algorithms, Distributed & Cloud Computing, Software Engineering, Software Design, Development & Testing, Cybersecurity & Data Privacy, Mobile Computing & IoT, Mobile User Experience Design",
+    "Beijing Normal–Hong Kong Baptist University (BNBU) Zhuhai, China\nExtended Study Programme GPA: 3.60 Feb 2025 – Jun 2025\n• Awards: HK$18,000\n• Relevant Coursework: Data Communications & Networking, Data Structures, Database Management Systems, Operating Systems, Calculus"
+  ],
+  "Experience": [
+    "IPv4 Superhub Limited Tsim Sha Tsui, Hong Kong\nFull Stack Developer Intern Jun 2025 – Present\n• Engineered Authentication and Authorization mechanisms, including Multi-Factor Authentication and Role-Based Access Control, alongside core admin workflows for user management & password resets, improving platform security by 40%.\n• Developed a full-stack payment platform integrating an automated OCR verification pipeline for admin approvals, boosting operational efficiency by 25% across deposit and withdrawal requests.\n• Implemented Stripe Billing with saved cards, subscription creation, invoice webhooks, payment retry switching.",
+    "Language Centre, Hong Kong Baptist University Hong Kong\nStudent Assistant Sep 2024 – Jan 2025\n• Organized generative AI workshops for 50+ students for AI-assisted language learning.\n• Collaborated on development of an in-house chatbot serving 100+ users.",
+    "Language Centre, Hong Kong Baptist University Hong Kong\nSoftware Developer Intern Jun 2024 – Aug 2024\n• Debugged full-stack link-shortening application and devised new interface designs in Figma, reducing bugs by 30%.\n• Developed Python scripts to clean, transform, and organize Excel-based academic records, automating repetitive preparation tasks and reducing manual effort in preparing data for subsequent use."
+  ],
+  "Publications": [
+    "Muhammad Ahmad Nadeem*, Luka Turmanidze*, Bhawish Kumar*,Habibul Bashar*, Martin Man Ting Choy, and Kenny Kam Kong Cheng. “Language and Vision-Conditioned Perception and Grounding Across Campus Cameras.” IEEE MetaCom 2026. To appear.",
+    "Simon Ho Wang and Bhawish Kumar. “Bridging gaps in student engagement: Innovative data governance in Language Centre administration.” Engagement in the Digital Age: International Conference on Language Teaching and Learning, p. 139, 2024. Conference abstract."
+  ],
+  "Projects": [
+    "War of the Three Kingdoms Game Engine | Kotlin, Object-Oriented Design\n• Designed and implemented object-oriented design patterns using Kotlin to establish game rules & mechanics.\n• Created design patterns like Strategy and State, enabling interaction & gameplay strategies within the engine.",
+    "Campus Camera Perception & Grounding | Python, VLMs, LLMs\n• Built an offline vision-language localization pipeline to parse natural-language requests, detect 34 object/person classes across CCTV views, and rank spatial target and anchor candidates.",
+    "Multithreaded Chat Server | C++, Winsock, Python, PyQt5\n• Implemented a TCP chat server with per-client threads and mutex-protected user and group state, supporting direct and group messaging through a Python GUI client.",
+    "Food Delivery Microservices | Java, Spring Boot, Eureka, Docker\n• Developed four independently deployable services for users, restaurants, food catalogues, and orders, integrating Eureka service discovery, inter-service REST calls, and Docker deployment.",
+    "Keystroke Pi | Python, Pygame, Raspberry Pi\n• An interactive Raspberry Pi installation program that challenges people to identify their own writing among nine lines of locally generated AI text."
+  ],
+  "Achievements": [
+    "Top 20 Cyberport CUPP & Best Pitch Award at London School of Economics June 2026\n• Developed blockchain-based invoice financing, supporting invoice verification, tokenization, and smart-contract integration to connect SMEs with investors.",
+    "Young Creative Entrepreneur (YCE) Award Sept 2026\n• Won prototype funding for ArtDeck Kit, a cyberdeck for interactive media art combining hardware & software.",
+    "Merit Award at Samsung Solve for Tomorrow April 2026\n• Won merit recognition for building a food redistribution platform aligned with UN SDG 2: Zero Hunger."
+  ],
+  "Activities": [
+    "HKBU Coding Club Jul 2025 – Jun 2026\nFounder & President\n• Organized HKBU’s first student-led hackathon, leading a team of 8 executive members across partnerships, branding, finance, and operations.\n• Launched 11 technical workshops for 100+ participants from non-technical backgrounds.",
+    "Harvard World Model United Nations Mar 2025\nDelegate, DISEC Committee; Hong Kong Baptist University\n• Examined the socio-political challenges of mining practices in the Democratic Republic of Congo and presented technology-related policy solutions."
+  ],
+  "Skills": [
+    "Languages & Frameworks: Java, Kotlin, Swift, Python, C/C++, JavaScript, TypeScript, HTML, CSS; Spring Boot, Expo, React.js, React Native, Next.js, Express.js, Tailwind CSS",
+    "Developer Tools: Git, Postman, Docker, Linux, AWS, Alibaba Cloud, MySQL, MongoDB, Kubernetes",
+    "Natural Languages: English, Urdu, Hindi, Sindhi",
+    "Certifications: Master Spring Boot Microservice & Angular K8s CICD AWS; Learning Kubernetes; Spring Cloud: Cloud-Native Architecture and Distributed Systems; Spring Security; OSS Fundamentals; Introduction to C Plus Plus; Using Python to Access Web Data; Python for Everybody Specialization"
+  ]
+}

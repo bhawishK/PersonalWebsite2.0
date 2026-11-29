@@ -288,6 +288,7 @@ export default async function PersonalPage({ searchParams }) {
           <h1 className="font-display text-3xl font-bold sm:text-5xl">Study sessions</h1>
           <p className="mt-1 text-xl leading-tight">Hong Kong time (UTC+8)</p>
         </div>
+        <Link className="px-btn bg-paper" href="/personal/resume">Résumé editor</Link>
         <form action={logout}><button className="px-btn bg-paper">Sign out</button></form>
       </header>
       {!calendarNotice && <Notice message={notice} />}

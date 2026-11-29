@@ -84,7 +84,7 @@ export const PUBLICATIONS = [
       "Martin M. T. Choy",
       "Kam Kong Cheng",
     ],
-    title: "marc-2026",
+    title: "Grounding Vision–Language Models for Target Localization",
     venue: "IEEE MetaCom 2026",
     status: "In press",
     note: "* Equal contribution",
